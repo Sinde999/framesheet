@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>FrameSheet — Лист кадров по таймкодам</title>
+<meta name="description" content="Выберите видео, вставьте таймкоды и сохраните кадры с подписями в одном JPG. Прямо в браузере, без отправки видео на сервер.">
+<meta property="og:title" content="FrameSheet — Лист кадров по таймкодам">
+<meta property="og:description" content="Видео и список меток превращаются в один JPG с подписями прямо на вашем устройстве.">
+<meta property="og:image" content="https://sinde999.github.io/framesheet/preview.jpg">
+<meta property="og:url" content="https://sinde999.github.io/framesheet/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232d43cf'/%3E%3Cpath fill='white' d='M6 7h20v7H6zm0 10h8v8H6zm11 0h9v8h-9z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1a2131;--sub:#555f72;--bg:#f4f5f8;--edge:#d6dbe4;--blue:#2d43cf;--tint:#eef1ff;--err:#a12817;--white:#fff;font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;accent-color:var(--blue)}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}body{min-width:280px}button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}button,a{touch-action:manipulation;transition:background .16s,color .16s}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}button{border:none;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.88rem;font-weight:600;min-height:36px;border-radius:8px}button:hover{color:var(--blue);background:var(--tint)}button:active{transform:translateY(1px)}button:disabled,select:disabled{opacity:.5;cursor:default;transform:none}button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #6c80ed;outline-offset:3px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}::selection{background:#dce1ff;color:var(--ink)}
+.wrap{max-width:1220px;margin:auto;padding-inline:34px}.row,nav,.tools,.links,.identity,.privacy,.brand{display:flex;align-items:center;gap:14px}.row,nav{justify-content:space-between}
+header{background:#fff;border-bottom:1px solid var(--edge)}nav{min-height:70px}.brand{gap:10px;font-size:1.24rem;font-weight:750;letter-spacing:-.03em}.brand svg{width:32px;height:32px;fill:var(--blue);stroke:none}.tools{gap:8px}.tools button{padding-inline:11px}.border{border:1px solid var(--edge);background:white;padding:8px 13px}.author{color:var(--sub);font-size:.875rem;border-left:1px solid var(--edge);padding-left:14px}
+.intro{margin:32px 0 24px}h1{font-size:2rem;line-height:1.18;letter-spacing:-.035em;font-weight:700;text-wrap:balance}.intro p{margin-top:8px;color:var(--sub)}.privacy{gap:6px;color:var(--sub);font-size:.84rem;flex-shrink:0}.privacy svg{width:17px}
+main{display:grid;grid-template-columns:336px minmax(0,1fr);gap:24px;align-items:start}
+.panel{padding:21px;background:white;border-radius:15px;border:1px solid var(--edge);min-width:0}h2,.label{font-weight:650;font-size:1rem;letter-spacing:-.012em}
+#drop{display:flex;flex-direction:column;justify-content:center;width:100%;padding:19px 10px 17px;border-radius:10px;border:1px dashed #9ba8cd;gap:4px;color:var(--blue);background:#f7f8ff}
+#drop svg{width:26px;height:26px;margin-bottom:4px}
+#drop strong{font-size:1rem;font-weight:650}#drop small{font-weight:400;color:var(--sub);font-size:.81rem}
+#drop:hover,#drop.over{border-color:var(--blue);background:var(--tint)}
+#drop.loaded{padding:9px;flex-direction:row;gap:8px}#drop.loaded svg{width:18px;height:18px;margin:0}#drop.loaded small{display:none}
+#source{display:block;width:100%;max-height:172px;background:#111729;border-radius:7px;margin:10px 0}
+#info{overflow-wrap:anywhere;font-size:.81rem;color:var(--sub)}.labelrow{margin:16px 0 6px;gap:4px}.link{color:var(--blue);font-size:.82rem;padding-inline:5px}
+textarea{background:#fcfcfe;resize:vertical;min-height:100px;border-radius:8px;border:1px solid #c6ccda;width:100%;display:block;padding:11px 12px;font: .9rem/1.7 "Segoe UI",sans-serif;caret-color:var(--blue);font-variant-numeric:tabular-nums}textarea::placeholder{color:#626c82}textarea[aria-invalid=true]{border-color:var(--err)}
+.hint,.feedback{color:var(--sub);font-size:.81rem;line-height:1.5}.hint{margin-top:7px}.wide{width:100%;min-height:44px;background:var(--blue);color:white;margin-top:16px;font-size:.94rem}.wide:hover,.wide:disabled{background:#2034b4;color:white}
+.feedback{margin-top:9px;overflow-wrap:anywhere}.feedback:empty{margin:0}.bad{color:var(--err);font-weight:600}
+#paper{position:relative}#paper h2{font-size:1.12rem}#sheet{width:100%;height:auto;display:block;margin:10px 0 12px}#save{background:var(--ink);color:#fff;padding:9px 14px}#save:hover{background:#33425b;color:white}#paper .row{flex-wrap:wrap;gap:8px}
+.options{padding-top:14px;border-top:1px solid #e4e6ed;color:var(--sub);font-size:.835rem}.options label{display:flex;align-items:center;gap:7px;cursor:pointer}input[type=checkbox]{width:16px;height:16px;margin:0}
+select{font-size:.88rem;border:1px solid var(--edge);border-radius:7px;background:white;padding:5px 8px}#empty{display:grid;place-items:center;min-height:260px;padding:32px 10px;text-align:center;color:var(--sub)}
+footer{margin-top:26px;border-top:1px solid var(--edge);padding:19px 0 24px;font-size:.88rem;color:var(--sub)}footer .links{gap:20px;flex-wrap:wrap}footer a{font-weight:600;display:inline-flex;gap:4px;align-items:center}footer svg{width:15px}.muted{color:var(--sub)}
+#sharebox{background:#fff;padding:14px 0 15px;overflow-wrap:anywhere;font-size:.94rem}#shareurl{user-select:all;color:var(--blue)}
+[hidden]{display:none!important}
+@media(min-width:1500px){.intro{margin:48px 0 30px}}
+@media(max-width:980px){.wrap{padding-inline:20px}main{grid-template-columns:297px minmax(0,1fr);gap:16px}.panel{padding:16px}.intro{align-items:flex-start;flex-direction:column;gap:8px}h1{font-size:1.75rem}.links{gap:12px}.intro{margin:23px 0 18px}}
+@media(max-width:780px){main{grid-template-columns:1fr}.wrap{max-width:660px;padding-inline:16px}nav{min-height:62px;gap:6px}.row,footer .links{gap:10px}.author{display:none}footer.row{align-items:flex-start;flex-direction:column}.intro p{font-size:.925rem}.tools{gap:1px}.tools button{padding-inline:8px}.brand{font-size:1.08rem;gap:6px}.brand svg{width:26px}textarea{font-size:1rem;line-height:1.48;height:122px}#drop{padding:14px 8px}.labelrow{margin-top:10px}.wide{margin-top:12px}.intro{margin:22px 0 16px}.panel{padding:15px}#paper h2{font-size:1rem}#paper .options{gap:12px}#sheet{margin:10px 0}.links{gap:14px}h1{font-size:1.56rem}#save{padding:7px 10px}.privacy{font-size:.81rem}}
+@media(max-width:480px){#share span{display:none}#share{width:38px}.tools{gap:5px}#paper .row{gap:10px}.wrap{padding-inline:12px}#paper{padding:12px}#paper h2{font-size:.94rem}#save{font-size:.81rem}.panel{border-radius:12px}.labelrow{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.works{margin-top:32px;padding-top:22px;border-top:1px solid var(--edge)}.works h2{font-size:1.26rem}.works>.row{flex-wrap:wrap;font-size:.9rem}.gallery{margin-top:17px;display:grid;grid-template-columns:1fr 1fr 1.24fr;gap:24px}.gallery video{width:100%;aspect-ratio:9/16;max-height:436px;object-fit:contain;display:block;background:#10141d;border-radius:12px}.gallery article{min-width:0}.gallery h3{font-size:1.05rem;letter-spacing:-.01em;margin:12px 0 8px}.gallery article button{width:100%;min-height:42px}
+.listen{min-width:0;padding:12px}.listen h3{font-size:1.24rem;margin:0 0 6px}.listen p{color:var(--sub);line-height:1.6}.track{margin:28px 0 24px;padding-top:21px;border-top:1px solid var(--edge)}.track h3{font-size:1.1rem}.track audio{width:100%;margin-top:12px;display:block}.works a{font-weight:600}.track p{font-size:.875rem}
+@media(max-width:890px){.gallery{grid-template-columns:1fr 1fr;gap:18px}.listen{grid-column:1/-1;padding-inline:0}.track{margin:16px 0}.gallery h3{font-size:1rem}}
+@media(max-width:540px){.gallery{grid-template-columns:1fr;gap:24px}.gallery video{max-height:440px}.works h2{font-size:1.14rem}.gallery article{max-width:380px;margin:auto;width:100%}}
+.worklink{font-size:.875rem;font-weight:600;margin-right:8px}.worklink:hover{color:#1523a0}
+@media(max-width:520px){.worklink{font-size:.795rem;margin-right:4px}.tools{gap:1px}.tools button{padding-inline:6px}.wrap nav{gap:4px}}
+@media(max-width:365px){nav{flex-wrap:wrap;gap:4px;padding-block:6px}.worklink{font-size:.75rem}.brand svg{width:21px}.brand{font-size:1rem}.tools button{padding-inline:4px}#share{width:32px}}
+@media(max-width:322px){.brand svg{display:none}.brand{font-size:.9rem}.worklink{font-size:.72rem}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="identity"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path fill="white" d="M6 7h20v7H6zm0 10h8v8H6zm11 0h9v8h-9z"/></svg>FrameSheet</div><a class="author" href="https://github.com/Sinde999" target="_blank" rel="noopener noreferrer">Sinde999</a></div>
+<div class="tools"><a class="worklink" href="#works" data-en="Films &amp; music">Клипы и музыка</a><button id="lang" lang="en" aria-label="English">EN</button>
+<button id="share" class="border" aria-label="Поделиться ссылкой на сервис"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span data-en="Share link">Поделиться</span></button></div>
+</nav></header>
+<div class="wrap">
+<div id="sharebox" hidden role="status"><span id="sharemsg"></span> <span id="shareurl"></span></div>
+<div class="intro row"><div><h1 data-en="Video contact sheet">Лист кадров по таймкодам</h1>
+<p data-en="Choose a video, add timestamps and save the frames with captions as one JPG.">Выберите видео, укажите метки и сохраните кадры с подписями в одном JPG.</p></div>
+<span class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg><span data-en="Your video stays on this device">Видео остаётся на устройстве</span></span></div>
+<main>
+<section class="panel" aria-label="Video / Видео">
+<input id="file" type="file" accept="video/*,.mp4,.mov,.webm,.m4v" hidden>
+<button id="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8 6 4-6 4zM7 3v18m10-18v18M3 9h4m-4 6h4m10-6h4m-4 6h4"/></svg><strong id="pick">Выбрать видео</strong><small data-en="or drop a video here">или перетащить файл сюда</small></button>
+<video id="source" playsinline controls muted preload="auto" hidden></video>
+<div class="row"><p id="info"></p><button id="reset" class="link" hidden data-en="Demo">Пример</button></div>
+<div class="row labelrow"><label for="marks" class="label" data-en="Timestamps">Таймкоды</label><button id="add" class="link" data-en="+ Frame" hidden>+ Кадр</button><button id="even" class="link" data-en="6 evenly spaced">6 автометок</button></div>
+<textarea id="marks" rows="6" spellcheck="false" autocomplete="off" maxlength="6000" placeholder="00:00  Начало&#10;00:12  Деталь&#10;01:30  Финал" aria-describedby="hint message"></textarea>
+<p class="hint" id="hint" data-en="One per line, up to 24 frames. Use m:ss or h:mm:ss. Captions are optional.">По одной метке в строке, до 24 кадров. Формат м:сс или ч:мм:сс. Подпись по желанию.</p>
+<button class="wide" id="render"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/></svg><span id="rendertext">Собрать лист</span></button>
+<p id="message" class="feedback" aria-live="polite"></p>
+</section>
+<section class="panel" id="paper">
+<div class="row"><h2 id="title" aria-live="polite">Пример</h2>
+<button id="save" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span data-en="Save JPG">Скачать JPG</span></button></div>
+<canvas id="sheet" width="1440" height="800" aria-label="FrameSheet"></canvas>
+<p id="empty" hidden></p>
+<div class="row options">
+<label><input id="credit" type="checkbox" checked><span data-en="Include service link on sheet">Ссылка на сервис на листе</span></label>
+<label><span data-en="Columns">Столбцы</span><select id="cols"><option value="0" data-en="Auto">Авто</option><option>2</option><option>3</option><option>4</option></select></label>
+</div></section>
+</main>
+<section class="works" id="works">
+<div class="row"><h2 data-en="Try the author’s clips">Попробуйте на клипах автора</h2><a href="https://github.com/Sinde999/framesheet/issues" target="_blank" rel="noreferrer" data-en="Ask the author ↗">Задать вопрос ↗</a></div>
+<div class="gallery">
+<article>
+<video id="film1" preload="none" playsinline controls poster="where-things-end.jpg" src="where-things-end.mp4" aria-label="Где нет вещей"></video>
+<h3 data-en="Где нет вещей · 1:40">Где нет вещей · 1:40</h3>
+<button class="border" data-clip="film1" data-en="Make a sheet from this clip">Собрать лист из клипа</button>
+</article>
+<article>
+<video id="film2" preload="none" playsinline controls poster="symphony-of-flow.jpg" src="symphony-of-flow.mp4" aria-label="Симфония потока"></video>
+<h3 data-en="Symphony of Flow · 1:36">Симфония потока · 1:36</h3>
+<button class="border" data-clip="film2" data-en="Make a sheet from this clip">Собрать лист из клипа</button>
+</article>
+<div class="listen">
+<h3>ЧайОхота × МетАсТИка</h3>
+<p data-en="Pick a clip to see six moments on one page. Change the timestamps and captions to make your own edit notes.">Выберите клип, чтобы увидеть шесть его моментов на одном листе. Меняйте метки и подписи, как в своих заметках к монтажу.</p>
+<div class="track"><h3>Symphony 96 · 1:36</h3>
+<p>МетАсТИка Music</p>
+<audio controls preload="none" src="symphony-96.mp3" aria-label="Symphony 96"></audio></div>
+<p class="hint" data-en="© 2026 Sinde999. Clips, covers and music are separate from the MIT-licensed code.">© 2026 Sinde999. Права на видео, обложки и музыку защищены. Лицензия MIT относится только к коду.</p>
+</div>
+</div>
+</section>
+<footer class="row">
+<div>FrameSheet &nbsp;·&nbsp; <a href="https://github.com/Sinde999" rel="noreferrer" target="_blank">Sinde999</a></div>
+<div class="links"><a class="muted" href="https://github.com/Sinde999/framesheet" rel="noreferrer" target="_blank" data-en="Source on GitHub">Код на GitHub</a>
+<a href="https://github.com/Sinde999/framesheet/issues" target="_blank" rel="noreferrer"><span data-en="Questions &amp; feedback">Задать вопрос автору</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+</footer>
+</div>
+<script>
+'use strict';
+const HOME = 'https://sinde999.github.io/framesheet/';
+const MAX = 24;
+const $ = id => document.getElementById(id);
+const video = $('source'), sheet = $('sheet'), marks = $('marks');
+let en = false, src = '', busy = false, ready = false, frames = [], savedDemo = '';
+const tr = (ru, english) => en ? english : ru;
+const pad = num => String(num).padStart(2, '0');
+function timeLabel(seconds) {
+  const ms = Math.round(seconds * 1000), h = Math.floor(ms/3600000);
+  return (h ? h+':' : '') + pad(Math.floor(ms/60000)%60) + ':' +
+    pad(Math.floor(ms/1000)%60) + (ms%1000 ? '.'+String(ms%1000).padStart(3,'0') : '');
+}
+function parseMarks(text, duration) {
+  const result = [];
+  text.split(/\r?\n/).forEach((raw,i) => {
+    const row = raw.trim();
+    if (!row) return;
+    const prefix = tr('Строка ','Line ')+(i+1)+' · ';
+    const m = row.match(/^(?:(\d{1,4}):)?(\d{1,4}):([0-5]\d)(?:[.,](\d{1,3}))?(?:\s+(.*))?$/);
+    if (!m || (m[1] !== undefined && +m[2] > 59))
+      throw Error(prefix + tr('нужна метка вида 01:23 или 1:02:03.500.','use 01:23 or 1:02:03.500.'));
+    const t = +(m[1]||0)*3600 + +m[2]*60 + +m[3] + Number('0.'+(m[4]||0));
+    if (t >= duration) throw Error(prefix+tr('выберите время раньше ','choose a time before ')+timeLabel(duration)+'.');
+    const label = (m[5]||'').replace(/^[-–—]\s+/,'').trim();
+    if (Array.from(label).length > 70) throw Error(prefix+tr('сократите подпись до 70 знаков.','keep the caption under 71 characters.'));
+    result.push({t,label});
+  });
+  if (!result.length) throw Error(tr('Введите хотя бы один таймкод.','Enter at least one timestamp.'));
+  if (result.length > MAX) throw Error(tr('Оставьте до 24 меток на листе.','Use up to 24 marks per sheet.'));
+  return result;
+}
+function makeCanvas(w,h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return c;
+}
+// An original procedural seascape for trying the tool without a file.
+function sample(t) {
+  const c=makeCanvas(720,405), g=c.getContext('2d');
+  let seed=4279;
+  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const x = t/60, light = Math.max(0, Math.sin((x-.08)*Math.PI*1.12));
+  const palettes=[
+    ['#12234d','#b5829c','#ffb17a','#535782','#151e43'],
+    ['#4e71a9','#f4ac9a','#ffdf94','#a47077','#223953'],
+    ['#286ab0','#8fc7e9','#ffefd2','#648ca9','#193f61'],
+    ['#1d68b1','#84d1ed','#ffe8b7','#5884a1','#073855'],
+    ['#685483','#ec7e65','#ffd36c','#a54857','#302543'],
+    ['#361c59','#c14c75','#ff9758','#763a72','#261f45'],
+    ['#091531','#25457b','#947491','#3a4969','#091931']];
+  const pos=x*6, a=Math.floor(pos), b=Math.min(6,a+1);
+  function color(n) {
+    return 'rgb('+[1,3,5].map(i=>{
+      const at=k=>parseInt(palettes[k][n].slice(i,i+2),16);
+      return Math.round(at(a)*(1-pos+a)+at(b)*(pos-a));
+    }).join(',')+')';
+  }
+  const sky=g.createLinearGradient(0,0,0,275);
+  sky.addColorStop(0,color(0));sky.addColorStop(.72,color(1));sky.addColorStop(1,color(2));
+  g.fillStyle=sky;g.fillRect(0,0,720,275);
+  for(let i=0;i<180;i++){
+    g.fillStyle='rgba(255,255,255,'+Math.max(0,(.42-light)*rand()*2)+')';
+    g.fillRect(rand()*720,rand()*210,1.8,1.8);
+  }
+  const sx=150+x*460, sy=264-light*183;
+  const glare=g.createRadialGradient(sx,sy,19,sx,sy,160);
+  glare.addColorStop(0,'#fff5b9aa');glare.addColorStop(1,'#ffb76000');
+  g.fillStyle=glare;g.fillRect(0,0,720,275);
+  g.fillStyle='#fff9d8';g.beginPath();g.arc(sx,sy,23,0,Math.PI*2);g.fill();
+  for(let i=0;i<110;i++){
+    const u=(rand()*790+80*x)%790, v=rand()*164+36;
+    g.fillStyle='rgba(255,238,211,'+(.02+.14*rand())+')';
+    g.fillRect(u-70,v,rand()*106+8,rand()*2);
+  }
+  for(let k=0;k<4;k++){
+    g.fillStyle=k===3?color(4):color(3);g.globalAlpha=.35+k*.2;
+    g.beginPath();g.moveTo(0,275);
+    let offset=0;
+    for(let i=0;i<=720;i++){
+      offset=offset*.96+rand()*2.2-1.1;
+      const side=k%2?i:720-i;
+      const y=202+k*22+27*Math.sin(i/76+k*4)+13*Math.cos(i/36+6*k)+4*Math.cos(i/11)+offset+side*.122-43;
+      g.lineTo(i,Math.min(y,275));
+    }
+    g.lineTo(720,275);g.fill();
+  }
+  g.globalAlpha=1;
+  const water=g.createLinearGradient(0,275,0,405);
+  water.addColorStop(0,color(1));water.addColorStop(1,color(4));
+  g.fillStyle=water;g.fillRect(0,275,720,130);
+  for(let i=0;i<3200;i++){
+    const y=rand(), u=rand()*720;
+    g.globalAlpha=rand()*.45;
+    g.fillStyle=Math.abs(u-sx)<(11+y*45)*rand()?'#ffffda':rand()>.52?color(0):color(3);
+    g.fillRect(u,275+y*130,rand()*25+1,1+y*1.8);
+  }
+  g.globalAlpha=1;g.fillStyle=color(4);
+  const boat=112+x*424, base=325+Math.sin(x*11)*4;
+  g.beginPath();g.moveTo(boat-22,base);g.lineTo(boat+23,base);g.lineTo(boat+12,base+6);g.lineTo(boat-13,base+6);g.fill();
+  g.fillRect(boat,base-54,1.7,54);
+  g.fillStyle='#fff4da';g.beginPath();g.moveTo(boat-2,base-51);g.lineTo(boat-2,base-4);g.lineTo(boat-19,base-4);g.fill();
+  g.beginPath();g.moveTo(boat+4,base-40);g.lineTo(boat+4,base-4);g.lineTo(boat+17,base-4);g.fill();
+  return c;
+}
+function splitLabel(g, label, width) {
+  const lines=[]; let current='';
+  for (const word of label.split(/\s+/)) {
+    const next=current ? current+' '+word : word;
+    if(g.measureText(next).width<=width){ current=next; continue; }
+    if(current) lines.push(current);
+    current='';
+    for (const ch of word) {
+      if(g.measureText(current+ch).width>width && current){lines.push(current);current='';}
+      current+=ch;
+    }
+  }
+  if(current) lines.push(current);
+  return lines;
+}
+function paint() {
+  if (!frames.length) return;
+  const n=frames.length, ratio=frames[0].img.width/frames[0].img.height;
+  const columns=Math.min(n,+$('cols').value || (n<=2 || n===4 ? 2 : n>12 ? 4 : 3));
+  const rows=Math.ceil(n/columns), gap=22, margin=18;
+  const fw=ratio<1 ? (columns===1?720:410) : (columns===1?950:columns===2?670:columns===3?526:416);
+  const fh=Math.round(fw/Math.max(.56,Math.min(2.4,ratio)));
+  const g=sheet.getContext('2d');
+  const body='500 '+(columns>3?23:27)+'px "Segoe UI", Arial, sans-serif';
+  g.font=body;
+  const labels=frames.map(f=>splitLabel(g,f.label,fw-4));
+  const labelLines=Math.max(0,...labels.map(lines=>lines.length));
+  const rh=fh+(labelLines?labelLines*34+12:0)+gap;
+  const w=2*margin+columns*(fw+gap)-gap, h=2*margin+rows*rh-gap+($('credit').checked?52:0);
+  // Stay within a conservative canvas budget for long or vertical sheets.
+  const scale=Math.min(1,4050/h,Math.sqrt(10000000/(w*h)));
+  sheet.width=Math.floor(w*scale);sheet.height=Math.floor(h*scale);
+  g.scale(scale,scale);g.fillStyle='white';g.fillRect(0,0,w,h);
+  g.imageSmoothingQuality='high';
+  frames.forEach(({img,t},i)=>{
+    const x=margin+(i%columns)*(fw+gap), y=margin+Math.floor(i/columns)*rh;
+    g.fillStyle='#141b29'; g.fillRect(x,y,fw,fh);
+    const s=Math.min(fw/img.width,fh/img.height);
+    g.drawImage(img,x+(fw-img.width*s)/2,y+(fh-img.height*s)/2,img.width*s,img.height*s);
+    const stamp=timeLabel(t);
+    g.font='600 23px Consolas, monospace';g.textBaseline='middle';
+    g.fillStyle='rgba(11,17,31,.85)';g.fillRect(x+12,y+fh-48,g.measureText(stamp).width+22,36);
+    g.fillStyle='white';g.fillText(stamp,x+23,y+fh-29);
+    g.fillStyle='#192137';g.font=body;
+    labels[i].forEach((s,j)=>g.fillText(s,x+2,y+fh+26+j*34,fw-4));
+  });
+  if($('credit').checked){
+    g.fillStyle='#4e596f';g.font='23px "Segoe UI", Arial, sans-serif';g.textBaseline='middle';
+    g.fillText('FrameSheet   /   sinde999.github.io/framesheet',margin+2,h-27,w-2*margin);
+  }
+  $('title').textContent=src?tr('Готовый лист','Contact sheet'):tr('Пример','Example');
+  sheet.setAttribute('aria-label',frames.map(f=>timeLabel(f.t)+' '+f.label).join(' · '));
+  $('empty').hidden=true; sheet.hidden=false; $('save').disabled=false;
+}
+function message(s='',error=false) {
+  $('message').textContent=s;
+  $('message').classList.toggle('bad',error);
+  marks.setAttribute('aria-invalid',String(error));
+}
+function clearPreview(text) {
+  frames=[]; $('save').disabled=true; sheet.hidden=true; sheet.width=1;
+  $('title').textContent=tr('Предпросмотр','Preview');
+  $('empty').hidden=false;
+  $('empty').textContent=text || tr('Соберите лист, чтобы увидеть результат.','Build your sheet to see it here.');
+}
+function lock(value) {
+  busy=value;
+  for(const id of ['drop','even','add','reset','marks','lang','render','cols','credit','file']) $(id).disabled=value;
+  document.querySelectorAll('[data-clip]').forEach(b=>b.disabled=value);
+  video.controls=!value;
+  $('rendertext').textContent=value ? tr('Готовлю кадры…','Working…') : tr('Собрать лист','Build sheet');
+}
+function sampleText() {
+  const list=en?['First light','Morning','Open water','Tailwind','Sunset','Twilight']:
+    ['Рассвет','Утро','Открытая вода','Попутный ветер','Закат','Сумерки'];
+  return [1,11,22,32,44,55].map((s,i)=>timeLabel(s)+'  '+list[i]).join('\n');
+}
+function setDemo() {
+  resetSource();
+  $('drop').classList.remove('loaded');
+  $('pick').textContent=tr('Выбрать видео','Choose a video');
+  $('info').textContent='';
+  $('reset').hidden=$('add').hidden=video.hidden=true;
+  savedDemo=marks.value=sampleText();
+  build();
+}
+function resetSource() {
+  video.pause();video.removeAttribute('src');video.load();
+  if (src.startsWith('blob:')) URL.revokeObjectURL(src);
+  src='';ready=false;
+}
+function evenly(duration) {
+  return Array.from({length:6},(_,i)=>timeLabel(Math.floor((i+.5)*duration*1000/6)/1000)).join('\n');
+}
+function waitVideo(event, trigger) {
+  return new Promise((resolve,reject)=>{
+    const done=err=>{
+      video.removeEventListener(event,ok);video.removeEventListener('error',fail);clearTimeout(timer);
+      if(err) reject(err); else resolve();
+    };
+    const ok=()=>done();
+    const fail=()=>done(Error(tr('Браузер не смог прочитать видео. Попробуйте MP4 с H.264 или WebM.','Cannot read the video. Try H.264 MP4 or WebM.')));
+    const timer=setTimeout(fail,25000);
+    video.addEventListener(event,ok);video.addEventListener('error',fail);
+    try {trigger();} catch(err){done(err);}
+  });
+}
+async function loadVideo(file, preset) {
+  if(busy||!file)return;
+  const manual=!src && marks.value!==savedDemo && marks.value.trim();
+  resetSource();lock(true);clearPreview(tr('Открываю видео…','Opening video…'));message();
+  try{
+    src=preset?file:URL.createObjectURL(file);
+    video.hidden=false;
+    await waitVideo('loadeddata',()=>{video.src=src;video.load();});
+    if(!Number.isFinite(video.duration)||video.duration<=0||!video.videoWidth) throw Error(tr('Выберите файл с видеодорожкой.','Select a file with a video track.'));
+    ready=true;
+    $('info').textContent=video.videoWidth+' × '+video.videoHeight+'  ·  '+timeLabel(video.duration);
+    $('drop').classList.add('loaded');$('pick').textContent=tr('Другое видео','Change video');
+    $('reset').hidden=$('add').hidden=false;
+    marks.value=preset || manual || evenly(video.duration);
+    clearPreview();
+    if(!preset&&!manual) message(tr('Поставил 6 меток для начала. Их можно заменить своими.','Six marks to start. Edit or replace them.'));
+  }catch(err){
+    setDemoAfterError(err);return;
+  }finally{lock(false);}
+  if(preset) await build();
+}
+function setDemoAfterError(err){
+  lock(false);setDemo();message(err.message,true);
+}
+function getFrame() {
+  const factor=Math.min(1,1000/Math.max(video.videoWidth,video.videoHeight));
+  const img=makeCanvas(Math.max(1,Math.round(video.videoWidth*factor)),Math.max(1,Math.round(video.videoHeight*factor)));
+  img.getContext('2d').drawImage(video,0,0,img.width,img.height);
+  return img;
+}
+async function build() {
+  if(busy)return;
+  clearPreview();message();
+  let requests;
+  try { requests=parseMarks(marks.value,src?video.duration:60); }
+  catch(e){message(e.message,true);return;}
+  lock(true);
+  const old=video.currentTime;
+  try{
+    video.pause();
+    for(const entry of requests){
+      const t=entry.t;
+      if(src){
+        const progress=tr('Кадр ','Frame ')+(frames.length+1)+' / '+requests.length;
+        message(progress);$('empty').textContent=progress;
+        if(video.seeking||Math.abs(video.currentTime-t)>.0001||video.readyState<2)
+          await waitVideo('seeked',()=>{video.currentTime=t;});
+        if(video.readyState<2)await waitVideo('loadeddata',()=>{});
+      }
+      frames.push({...entry,img:src?getFrame():sample(t)});
+    }
+    paint();message();
+    if(src&&window.matchMedia('(max-width:780px)').matches) $('paper').scrollIntoView({block:'start'});
+  }catch(e){clearPreview();message(e.message,true);}
+  finally{
+    if(ready) {try{video.currentTime=old;}catch{}}
+    lock(false);
+  }
+}
+function changed(){message();clearPreview();}
+marks.oninput=changed;
+marks.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();build();}};
+$('render').onclick=build;
+$('reset').onclick=setDemo;
+$('credit').onchange=$('cols').onchange=paint;
+$('add').onclick=()=>{
+  const t=Math.max(0,Math.min(video.currentTime,video.duration-.001));
+  marks.value=(marks.value.trimEnd()+'\n'+timeLabel(t)+'  ').trimStart();
+  changed(); marks.focus(); marks.setSelectionRange(marks.value.length,marks.value.length);marks.scrollTop=marks.scrollHeight;
+};
+$('even').onclick=()=>{
+  const newText=evenly(src?video.duration:60);
+  if(marks.value.trim()&&marks.value!==savedDemo&&marks.value!==newText&&
+     !confirm(tr('Заменить введённые метки шестью равномерными?','Replace your current marks with six evenly spaced marks?')))return;
+  marks.value=newText;changed();
+};
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';loadVideo(f);};
+document.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();});
+document.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();$('drop').classList.remove('over');loadVideo(e.dataTransfer.files[0]);}});
+$('drop').ondragover=()=>$('drop').classList.add('over');
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('save').onclick=()=>{
+  if (!frames.length||busy) return;
+  try{sheet.toBlob(blob=>{
+    if(!blob){message(tr('Не удалось сохранить JPG. Уменьшите число меток.','Cannot save JPG. Try fewer marks.'),true);return;}
+    const link=document.createElement('a'); link.href=URL.createObjectURL(blob);
+    link.download=src?'framesheet.jpg':'framesheet-example.jpg';
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  },'image/jpeg',.94);}catch {message(tr('Откройте видео через кнопку выбора файла и повторите.','Choose a local file and try again.'),true);}
+};
+$('share').onclick=async()=>{
+  let copied=false;
+  try{await navigator.clipboard.writeText(HOME);copied=true;}catch{}
+  $('sharemsg').textContent=copied?tr('Ссылка на сервис скопирована.','Service link copied.'):tr('Скопируйте ссылку на сервис','Copy the service link');
+  $('shareurl').textContent=HOME;$('sharebox').hidden=false;
+};
+// Public samples have fixed paths. Neither the file nor the notes of a visitor are ever used in a URL.
+for(const player of document.querySelectorAll('video,audio')) player.addEventListener('play',()=>{
+  for(const other of document.querySelectorAll('video,audio')) if(other!==player)other.pause();
+});
+for(const button of document.querySelectorAll('[data-clip]')) button.onclick=async()=>{
+  if(busy)return;
+  const first=button.dataset.clip==='film1';
+  const times=first?[8,24,40,56,72,88]:[7.5,19.5,31.5,43.5,58.5,88.5];
+  const words=first ? (en?['Flute','Close-up','Shadow','Writing','Light','Silhouette']:['Флейта','Крупный план','Тень','Письмо','Свет','Силуэт']):
+    (en?['Opening','Strings','Clock','Flute','Sun','Tea']:['Начало','Струны','Часы','Флейта','Солнце','Чай']);
+  const preset=times.map((s,i)=>timeLabel(s)+'  '+words[i]).join('\n');
+  document.querySelectorAll('video,audio').forEach(p=>p.pause());
+  document.querySelector('main').scrollIntoView({block:'start'});
+  await loadVideo($(button.dataset.clip).getAttribute('src'),preset);
+};
+for(const el of document.querySelectorAll('[data-en]')) el.dataset.ru=el.textContent;
+function language(useEnglish) {
+  en=useEnglish;
+  document.documentElement.lang=en?'en':'ru';
+  for(const el of document.querySelectorAll('[data-en]')) el.textContent=en?el.dataset.en:el.dataset.ru;
+  document.title='FrameSheet — '+document.querySelector('h1').textContent;
+  $('lang').textContent=en?'RU':'EN';$('lang').lang=en?'ru':'en';$('lang').setAttribute('aria-label',en?'Русский':'English');
+  $('share').setAttribute('aria-label',tr('Поделиться ссылкой на сервис','Share service link'));
+  $('pick').textContent=src?tr('Другое видео','Change video'):tr('Выбрать видео','Choose a video');
+  $('sharebox').hidden=true;
+  marks.placeholder=tr('00:00  Начало\n00:12  Деталь\n01:30  Финал','00:00  Opening\n00:12  Detail\n01:30  End');
+  lock(false);message();
+  if(!src&&(marks.value===savedDemo||(!savedDemo&&!marks.value)))setDemo();
+  else if(frames.length)paint();
+  else clearPreview();
+}
+$('lang').onclick=()=>language(!en);
+language(!/^(ru|uk|be|kk)(-|$)/i.test(navigator.language));
+</script>
+</body>
+</html>
